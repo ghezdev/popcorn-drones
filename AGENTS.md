@@ -17,8 +17,20 @@ The architecture is in issue #1. Work is tracked in GitHub issues, and each one 
 - `infra/kafka/create-topics.sh`: the list of Kafka topics.
 - `scripts/smoke-test.sh`: checks that both brokers work.
 - `docs/kafka-topics.md`: topic design.
+- `docs/architecture.md`: MVP architecture and open decisions (issue #1).
 
-Where service code goes is not decided yet. That is issue #10.
+Each Go component is its own module, tied together by `go.work` (issue #10):
+
+| Folder | Component | Issue |
+|---|---|---|
+| `cmd/framesim` | Camera simulator (JPEG folder or webcam → MQTT) | #6 |
+| `cmd/popcorn` | Operator CLI that tails detections | #8 |
+| `services/mqtt-kafka-bridge` | Copies MQTT topics into Kafka | #5 |
+| `services/cv-worker` | ONNX Runtime detection on Kafka frames | #7 |
+| `pkg/envelope` | Shared message types | #3 |
+| `contracts/` | MQTT and Kafka topics, schemas, examples | #3, #4 |
+
+The Go modules are placeholders for now. `.env.example` lists the variables the services will read.
 
 ## Commands
 
@@ -29,7 +41,13 @@ make down    # stop, keep data
 make reset   # stop and delete Kafka data
 ```
 
-Run `make up && make smoke` after changing anything in `infra/` or `scripts/`.
+```bash
+make build   # build every Go module into ./bin
+make vet test
+make fmt-check
+```
+
+Run `make up && make smoke` after changing anything in `infra/` or `scripts/`, and `make fmt-check vet test` after changing Go code.
 
 ## Connection details
 
