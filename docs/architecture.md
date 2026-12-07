@@ -139,7 +139,7 @@ Todos los mensajes llevan los mismos metadatos. Propuesta:
 | B. Binario + metadatos aparte | Payload = JPEG crudo. Metadatos en el topic (MQTT 3.1.1) o en *user properties* (MQTT 5) y en *headers* de Kafka | Sin overhead; la ESP32 manda los bytes tal cual | Requiere MQTT 5 para metadatos ricos; menos "a la vista" |
 | C. Protobuf | Un mensaje con campos + bytes | Compacto y tipado | Más tooling; overkill para el MVP |
 
-**Recomendación: B.** El frame es el mensaje más pesado y el que más se repite, y la ESP32 tiene
+**Recomendación: B** (adoptada en #3, ver `contracts/mqtt.md`). El frame es el mensaje más pesado y el que más se repite, y la ESP32 tiene
 poca memoria. Los metadatos van en *user properties* de MQTT 5 y el bridge los pasa a *headers* de
 Kafka. Las **detecciones** y la **telemetría** sí van en JSON (son chicas y conviene leerlas a ojo).
 
@@ -196,16 +196,19 @@ así que 5 FPS es alcanzable; si el worker no da abasto, Kafka acumula y se ve c
 **Recomendación:** MQTT 5 (por las *user properties*). Frames con **QoS 0** (si se pierde uno no
 importa, llega el siguiente) y telemetría/comandos con **QoS 1**.
 
-## Topics (borrador, se cierra en #3 y #4)
+## Topics y contratos
+
+Definidos en [contracts/mqtt.md](../contracts/mqtt.md) (#3) y [docs/kafka-topics.md](kafka-topics.md) (#4).
 
 | Capa | Topic | Contenido |
 |---|---|---|
-| MQTT | `drones/{id}/camera/jpeg` | JPEG crudo + metadatos en user properties |
-| MQTT | `drones/{id}/telemetry` | JSON (batería, GPS, actitud; simulado al principio) |
+| MQTT | `drones/{id}/camera/jpeg` | JPEG crudo + metadatos en user properties (QoS 0) |
+| MQTT | `drones/{id}/telemetry` | JSON (batería, GPS, actitud; simulado al principio) (QoS 1) |
+| MQTT | `drones/{id}/events/detections` | Espejo opcional de las detecciones |
 | MQTT | `drones/{id}/cmd/#` | Reservado para comandos futuros |
-| Kafka | `frames.raw` | Frames, key = `drone_id` |
+| Kafka | `frames.raw` | Frames, key = `drone_id`, metadatos en headers |
 | Kafka | `detections` | Detecciones en JSON, key = `drone_id` |
-| Kafka | `telemetry` | Opcional |
+| Kafka | `telemetry` | Telemetría en JSON, key = `drone_id` |
 
 Usar `drone_id` como key garantiza que los mensajes de un mismo drone queden en orden dentro de una
 partición.

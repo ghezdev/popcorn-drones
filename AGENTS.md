@@ -27,10 +27,10 @@ Each Go component is its own module, tied together by `go.work` (issue #10):
 | `cmd/popcorn` | Operator CLI that tails detections | #8 |
 | `services/mqtt-kafka-bridge` | Copies MQTT topics into Kafka | #5 |
 | `services/cv-worker` | ONNX Runtime detection on Kafka frames | #7 |
-| `pkg/envelope` | Shared message types | #3 |
+| `pkg/envelope` | Shared message types, topic helpers and validation | #3 |
 | `contracts/` | MQTT and Kafka topics, schemas, examples | #3, #4 |
 
-The Go modules are placeholders for now. `.env.example` lists the variables the services will read.
+Message contracts are in `contracts/mqtt.md`; use `pkg/envelope` instead of building topics or payloads by hand. If you change a contract, update the doc, `contracts/schemas`, `contracts/examples` and `pkg/envelope` in the same PR. The service modules are placeholders for now. `.env.example` lists the variables the services will read.
 
 ## Commands
 

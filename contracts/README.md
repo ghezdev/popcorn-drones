@@ -1,10 +1,13 @@
 # Contratos
 
-Acá se documentan los topics y el formato de cada mensaje, con ejemplos. Es la referencia común
-para el simulador, el bridge, el worker y la CLI.
+Topics y formato de cada mensaje, con esquemas y ejemplos. Es la referencia común para el simulador,
+el bridge, el worker y la CLI.
 
-- **MQTT:** árbol de topics, QoS, formato del frame y la telemetría → issue #3
-- **Kafka:** topics, particiones, keys, consumer groups y retención → issue #4
+- **MQTT y formato de los mensajes:** [mqtt.md](mqtt.md) (issue #3)
+- **Kafka:** topics, particiones, keys, consumer groups y retención en
+  [docs/kafka-topics.md](../docs/kafka-topics.md) (issue #4)
+- `schemas/`: JSON Schema (draft 2020-12) de la telemetría y las detecciones
+- `examples/`: un mensaje de ejemplo de cada tipo
 
-El borrador está en [docs/architecture.md](../docs/architecture.md#topics-borrador-se-cierra-en-3-y-4).
-Los tipos en Go correspondientes viven en `pkg/envelope`.
+Los tipos en Go están en `pkg/envelope`, y sus tests validan los ejemplos de esta carpeta: si cambiás
+un contrato, actualizá todo junto.
